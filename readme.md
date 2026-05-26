@@ -1,147 +1,209 @@
-Sistema de Alquiler de Vehículos con Microservicios
-Descripción
+# Vehicle Rental System
 
-Este proyecto implementa una arquitectura de microservicios para la gestión de alquiler de vehículos utilizando FastAPI, Docker y Consul.
+Microservices-based vehicle rental system built with FastAPI, MySQL, Docker and Consul Service Discovery.
 
-La solución está compuesta por:
+## 🚀 Overview
 
-Microservicio de vehículos
-Microservicio de operaciones/alquileres
-API Gateway
-Service Discovery con Consul
-Base de datos MySQL
-Contenedores Docker orquestados con Docker Compose
-Arquitectura
-Cliente
-   ↓
-Gateway
-   ↓
-┌───────────────────────┐
-│                       │
-↓                       ↓
-Vehículos         Operaciones
-                         ↓
-                   Vehículos
-                         ↓
-                      MySQL
-Tecnologías utilizadas
-Python 3.11
-FastAPI
-SQLAlchemy
-MySQL
-Docker
-Docker Compose
-Consul
-Requests
-Pydantic
+This project implements a microservices architecture for vehicle rental management, including:
 
+- Vehicle management service
+- Rental operations service
+- API Gateway
+- Service Discovery with Consul
+- MySQL database
+- Docker containerization using Docker Compose
 
-Microservicios
-1. Vehículos
+---
 
-Gestiona toda la información relacionada con vehículos.
+## 🏗️ Architecture
 
-Funcionalidades
-Crear vehículo
-Obtener vehículos
-Obtener vehículo por ID
-Filtrar vehículos
-Actualizar vehículo
-Eliminar vehículo
-Puerto
+Client  
+↓  
+API Gateway  
+↓  
+
+├── Vehicle Service ──→ MySQL  
+│
+└── Operations Service
+        │
+        └── HTTP REST Requests → Vehicle Service
+---
+
+## 🛠️ Technologies
+
+- Python 3.11
+- FastAPI
+- SQLAlchemy
+- MySQL
+- Docker
+- Docker Compose
+- Consul
+- Requests
+- Pydantic
+
+---
+
+## 📦 Microservices
+
+### Vehicle Service
+
+Handles vehicle management operations.
+
+#### Features
+- Create vehicle
+- Get all vehicles
+- Get vehicle by ID
+- Filter vehicles
+- Update vehicle
+- Delete vehicle
+
+#### Port
+```txt
 8000
+```
 
+---
 
-2. Alquileres u Operaciones
+### Operations Service
 
-Gestiona alquileres y cancelaciones.
+Handles rental and cancellation processes.
 
-Funcionalidades
-Crear alquiler
-Cancelar alquiler
-Validar disponibilidad
-Cambiar estado del vehículo
-Puerto
+#### Features
+- Create rental
+- Cancel rental
+- Validate availability
+- Update vehicle status
+
+#### Port
+```txt
 8001
+```
 
-3. Gateway
+---
 
-Punto único de entrada para el cliente.
+### API Gateway
 
-Funcionalidades
-Redireccionar peticiones
-Comunicación entre microservicios
-Puerto
+Central entry point for client requests.
+
+#### Features
+- Request routing
+- Communication with microservices
+
+#### Port
+```txt
 8002
+```
 
-4. Consul
+---
 
-Service Discovery para registro de microservicios.
+### Consul
 
-Puerto
+Service discovery and registration.
+
+#### Port
+```txt
 8500
+```
 
-Estructura del proyecto
-renta_vehiculos/
-│
-├── vehiculos_microservicio/
-│
-├── operaciones_microservicio/
+---
+
+## 📁 Project Structure
+
+```txt
+vehicle-rental-system/
 │
 ├── gateway/
-│
+├── vehiculos_microservicio/
+├── operaciones_microservicio/
 └── docker-compose.yml
+```
 
-Ejecución del proyecto
-1. Clonar repositorio
-git clone <URL_DEL_REPOSITORIO>
-2. Entrar al proyecto
-cd renta_vehiculos
-3. Levantar contenedores
+---
+
+## ▶️ Running the Project
+
+### Clone repository
+
+```bash
+git clone <REPOSITORY_URL>
+```
+
+### Enter project folder
+
+```bash
+cd vehicle-rental-system
+```
+
+### Run containers
+
+```bash
 docker-compose up --build
-Acceso a servicios
-Servicio	URL
-Gateway Swagger	http://localhost:8002/docs
-Vehículos Swagger	http://localhost:8000/docs
-Operaciones Swagger	http://localhost:8001/docs
-Consul	http://localhost:8500
-Endpoints principales
-Vehículos
-Crear vehículo
-POST /vehiculos
-Obtener vehículos
-GET /vehiculos
-Obtener vehículo por ID
-GET /vehiculos/{vehiculo_id}
-Obtener por marca
-GET /vehiculos/marca/{marca}
-Obtener por modelo
-GET /vehiculos/modelo/{modelo}
-Obtener por disponibilidad
-GET /vehiculos/disponible/{disponible}
-Operaciones
-Crear alquiler
-POST /alquileres
-Cancelar alquiler
-PUT /alquileres/{alquiler_id}/cancelar
-Comunicación entre servicios
+```
 
-El microservicio de operaciones se comunica con el microservicio de vehículos mediante HTTP REST utilizando la librería Requests.
+---
 
-Ejemplo:
+## 🌐 Services Access
 
-Operaciones → Vehículos
-Docker Compose
+| Service | URL |
+|---|---|
+| Gateway Swagger | http://localhost:8002/docs |
+| Vehicles Swagger | http://localhost:8000/docs |
+| Operations Swagger | http://localhost:8001/docs |
+| Consul | http://localhost:8500 |
 
-El proyecto utiliza Docker Compose para ejecutar todos los servicios de forma centralizada:
+---
 
-MySQL
-Vehículos
-Operaciones
-Gateway
-Consul
-Autor
+## 🔌 Main Endpoints
 
-Laura Correa
+### Vehicles
 
-Ingeniera de Control | Backend Developer 
+| Method | Endpoint |
+|---|---|
+| POST | /vehiculos |
+| GET | /vehiculos |
+| GET | /vehiculos/{vehiculo_id} |
+| GET | /vehiculos/marca/{marca} |
+| GET | /vehiculos/modelo/{modelo} |
+| GET | /vehiculos/disponible/{disponible} |
+
+---
+
+### Operations
+
+| Method | Endpoint |
+|---|---|
+| POST | /alquileres |
+| PUT | /alquileres/{alquiler_id}/cancelar |
+
+---
+
+## 🔄 Communication Between Services
+
+The Operations Service does not access the database directly.
+
+Instead, it communicates with the Vehicle Service through HTTP REST requests to:
+
+- Validate vehicle availability
+- Update vehicle status
+- Retrieve vehicle information
+
+This approach centralizes vehicle data management inside the Vehicle Service and improves service separation.
+
+---
+
+## 🐳 Docker Compose
+
+Docker Compose is used to orchestrate all services:
+
+- MySQL
+- Vehicle Service
+- Operations Service
+- API Gateway
+- Consul
+
+---
+
+## 👩‍💻 Author
+
+Laura Correa  
+Control Engineer | Backend Developer

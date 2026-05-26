@@ -1,0 +1,66 @@
+version: "3.9"
+
+services:
+
+  mysql:
+    image: mysql:8.0
+    container_name: mysql-vehiculos
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: vehiculos_db
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+
+  consul:
+    image: hashicorp/consul:1.20
+    container_name: consul
+    ports:
+      - "8500:8500"
+    command: "agent -dev -client=0.0.0.0"
+
+
+  vehiculos-service:
+    build: ./vehiculos_microservicio
+    container_name: vehiculos-service
+    ports:
+      - "8000:8000"
+    depends_on:
+      - mysql
+      - consul
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USER: root
+      DB_PASSWORD: root
+      DB_NAME: vehiculos_db
+
+
+  operaciones-service:
+    build: ./operaciones_microservicio
+    container_name: operaciones-service
+    ports:
+      - "8001:8000"
+    depends_on:
+      - vehiculos-service
+      - consul
+    environment:
+      VEHICULOS_URL: http://vehiculos-service:8000
+
+
+  gateway:
+    build: ./gateway
+    container_name: gateway
+    ports:
+      - "8002:8000"
+    depends_on:
+      - vehiculos-service
+      - operaciones-service
+      - consul
+
+
+volumes:
+  mysql_data:
